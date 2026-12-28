@@ -31,6 +31,11 @@ def placemark(p):
     if p.get("why_loved"): desc_parts.append(p["why_loved"])
     if p.get("area"): desc_parts.append("Area: " + str(p["area"]))
     if p.get("rating") not in (None, ""): desc_parts.append("Rating: " + str(p["rating"]))
+    ev = p.get("event")
+    if ev:
+        desc_parts.append("Event: {} ({} - {}) {}".format(
+            ev.get("name", ""), ev.get("start_date", ""), ev.get("end_date", ""),
+            ev.get("source_url", "")).strip())
     for u in p.get("source_urls", []) or []:
         desc_parts.append(u)
     desc = _esc("\n".join(desc_parts))

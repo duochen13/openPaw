@@ -144,9 +144,12 @@ let PRESENT = new Set();
 
 // A Material "place" teardrop, tip anchored at the location.
 const PIN_PATH = "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z";
-function pinIcon(color) {{
+function pinIcon(color, isEvent) {{
+  // Event pins (issue #193) keep their category color but get a gold
+  // ring + larger body so "only while you're there" reads at a glance.
   return {{ path: PIN_PATH, fillColor: color, fillOpacity: 1,
-            strokeColor: "#ffffff", strokeWeight: 1.2, scale: 1.7,
+            strokeColor: isEvent ? "#FFB300" : "#ffffff",
+            strokeWeight: isEvent ? 2.6 : 1.2, scale: isEvent ? 2.0 : 1.7,
             anchor: new google.maps.Point(12, 22) }};
 }}
 
@@ -160,6 +163,11 @@ function buildLegend(present) {{
       '<span class="lg-dot" style="background:' + CATS[k].color + '"></span>' +
       '<span class="lg-lbl">' + CATS[k].label + '</span></div>');
   }});
+  if (PLACES.some(function (p) {{ return p.event; }})) {{
+    rows.push('<div class="lg-row" style="cursor:default">' +
+      '<span class="lg-dot" style="background:#FFB300"></span>' +
+      '<span class="lg-lbl">Event during your trip</span></div>');
+  }}
   rows.push('<div class="lg-hint">click to filter</div>');
   el.innerHTML = rows.join("");
   el.querySelectorAll(".lg-row").forEach(function (row) {{
@@ -188,8 +196,20 @@ function infoContent(p) {{
       '" target="_blank" rel="noopener">source</a></div>' : '';
   const rm = '<div class="iw-link"><a href="#" class="iw-remove" data-id="' +
       escapeHtml(p.id) + '">remove</a></div>';
+  let eventHtml = '';
+  if (p.event) {{
+    const when = p.event.start_date +
+      (p.event.end_date && p.event.end_date !== p.event.start_date
+        ? ' \\u2192 ' + p.event.end_date : '');
+    eventHtml = '<div class="iw-meta">\\u{{1F4C5}} ' + escapeHtml(p.event.name) +
+      ' \\u00b7 ' + escapeHtml(when) + '</div>';
+    if (p.event.source_url) {{
+      eventHtml += '<div class="iw-link"><a href="' + encodeURI(p.event.source_url) +
+        '" target="_blank" rel="noopener">event source</a></div>';
+    }}
+  }}
   return '<div class="iw-title">' + escapeHtml(p.name) + '</div>' +
-         '<div class="iw-meta">' + meta + rating + '</div>' +
+         '<div class="iw-meta">' + meta + rating + '</div>' + eventHtml +
          (p.why_loved ? '<div class="iw-why">' + escapeHtml(p.why_loved) + '</div>' : '') +
          link + rm;
 }}
@@ -414,7 +434,7 @@ function addMarker(p) {
   var marker = new google.maps.Marker({
     position: {lat: p.lat, lng: p.lng}, title: p.name,
     map: (SELECTED[cat] !== false) ? MAP : null,
-    icon: pinIcon(CATS[cat].color)
+    icon: pinIcon(CATS[cat].color, !!p.event)
   });
   p.__marker = marker;
   MARKERS_BY_CAT[cat].push(marker);
@@ -626,7 +646,7 @@ function exportPlaces() {
 }
 function cleanPlace(p) {
   var o = {};
-  ["name","type","area","why_loved","source_urls","map_link","rating","lat","lng","tags","mention_count","sentiment"].forEach(function (k) {
+  ["name","type","area","why_loved","source_urls","map_link","rating","lat","lng","tags","mention_count","sentiment","event","fit_reasons"].forEach(function (k) {
     if (p[k] !== undefined) o[k] = p[k];
   });
   return o;
@@ -649,7 +669,8 @@ function csvCell(v) {
 function exportKML(list) {
   var rows = list.filter(function (p) { return typeof p.lat === "number" && typeof p.lng === "number"; })
     .map(function (p) {
-      var desc = [p.type, p.area, p.why_loved].filter(Boolean).join(" · ");
+      var ev = p.event ? ("Event: " + p.event.name + " (" + p.event.start_date + " - " + p.event.end_date + ") " + (p.event.source_url || "")) : "";
+      var desc = [p.type, p.area, p.why_loved, ev].filter(Boolean).join(" · ");
       return "<Placemark><name>" + xmlEsc(p.name) + "</name><description>" + xmlEsc(desc) +
         "</description><Point><coordinates>" + p.lng + "," + p.lat + ",0</coordinates></Point></Placemark>";
     });
@@ -657,11 +678,13 @@ function exportKML(list) {
     xmlEsc(EXPORT_DEST) + "</name>" + rows.join("") + "</Document></kml>";
 }
 function exportCSV(list) {
-  var head = ["Name","Type","Area","Why people love it","Source","Google Maps link","Rating","Latitude","Longitude"];
+  var head = ["Name","Type","Area","Why people love it","Source","Google Maps link","Rating","Latitude","Longitude","Event","Event start","Event end","Event source"];
   var lines = [head.map(csvCell).join(",")];
   list.forEach(function (p) {
+    var ev = p.event || {};
     lines.push([p.name, p.type, p.area, p.why_loved, (p.source_urls || [])[0] || "", p.map_link || "",
-                p.rating == null ? "" : p.rating, p.lat == null ? "" : p.lat, p.lng == null ? "" : p.lng].map(csvCell).join(","));
+                p.rating == null ? "" : p.rating, p.lat == null ? "" : p.lat, p.lng == null ? "" : p.lng,
+                ev.name || "", ev.start_date || "", ev.end_date || "", ev.source_url || ""].map(csvCell).join(","));
   });
   return lines.join("\n");
 }

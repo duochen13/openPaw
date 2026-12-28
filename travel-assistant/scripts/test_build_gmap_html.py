@@ -66,7 +66,7 @@ def test_build_html_has_category_colors_and_legend():
     assert '"#E8453C"' in html and '"#2E9E4F"' in html  # food + outdoors colors
     assert "function pinIcon" in html
     assert 'id="legend"' in html and "buildLegend(PRESENT)" in html
-    assert "icon: pinIcon(CATS[cat].color)" in html
+    assert "icon: pinIcon(CATS[cat].color, !!p.event)" in html
     # legend is an interactive category filter
     assert "function toggleCat" in html
     assert "MARKERS_BY_CAT" in html and "m.setVisible(SELECTED[cat])" in html
@@ -131,6 +131,21 @@ def test_build_html_has_chatbox():
     assert "removePlace(id)" in html and "addPlace(place.displayName" in html
     assert "function chatSetOnly" in html and "function chatShowAll" in html
     assert "show only" in html and "Restoring the original set" in html  # reset path
+
+
+def test_build_html_distinguishes_event_pins():
+    data = {"destination": "Testville", "places": [
+        {"name": "Cafe", "lat": 1.0, "lng": 2.0, "type": "cafe",
+         "event": {"name": "Winter Market", "start_date": "2026-12-10",
+                   "end_date": "2026-12-12", "source_url": "https://e.example/x"}},
+        {"name": "Plain", "lat": 1.1, "lng": 2.1, "type": "cafe"},
+    ]}
+    html, _, _ = m.build_html(data, "K")
+    assert "Event during your trip" in html       # legend treatment
+    assert "#FFB300" in html                      # gold event ring
+    assert "pinIcon(CATS[cat].color, !!p.event)" in html
+    assert "Winter Market" in html and "event source" in html  # popup carries it
+    assert '"Event","Event start"' in html        # CSV export carries event fields
 
 
 def test_build_html_injects_real_key():

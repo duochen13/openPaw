@@ -140,6 +140,18 @@ Each entry carries the verbatim why-loved quote, a tappable Google Maps link, an
 Places without coordinates appear here even though they never become map pins.
 Regenerate one from any saved analysis with `python -m travel_assistant.text_summary <analysis.json>`.
 
+## Events (issue #193)
+
+Recommendations can be scoped to the trip dates from the run inputs.
+Pass an events file with `--from-events events.json`.
+Each event names the place it attaches to and carries a real source URL.
+Events outside the trip window are excluded.
+Events that already ended before the trip starts are reported as expired and never shown as upcoming.
+An in-window event boosts its place, stamps an `event` record on it, and adds a fit reason.
+On the map, event pins get a gold ring and the popup shows the event name, dates, and source.
+The KML, CSV, and text summary carry the event fields too.
+With no trip dates, the flow stays evergreen and events are untouched.
+
 ## Getting the places into Google Maps
 
 Google has no public API that writes pins into a user's account.

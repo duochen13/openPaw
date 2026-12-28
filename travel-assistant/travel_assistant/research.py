@@ -26,6 +26,7 @@ from . import store as store_mod
 from . import text_summary as text_summary_mod
 from .stages import collect as st_collect
 from .stages import analyze as st_analyze
+from .stages import events as st_events
 from .stages import validate as st_validate
 from .stages import geocode as st_geocode
 from .stages import map as st_map
@@ -52,7 +53,7 @@ def research(destination=None, *, vibe="all", dates=None, budget_tier=None,
              queries=None, n_per_query=6,
              from_raw=None, from_analysis=None, analyzer=None,
              collector=None, skip_geocode=False, region="", db_path=None,
-             no_analyze=False, inputs=None):
+             no_analyze=False, inputs=None, events=None, from_events=None):
     """Run the full pipeline and record it. Returns the completed run record.
 
     dates: optional {"start": "YYYY-MM-DD", "end": "YYYY-MM-DD"}.
@@ -187,6 +188,16 @@ def research(destination=None, *, vibe="all", dates=None, budget_tier=None,
                 inputs_report = run_inputs_mod.apply_inputs(
                     analysis, norm_inputs, visited_names=visited)
 
+            # -- events (issue #193): attach in-window events to places.
+            #    No trip dates -> evergreen flow, events untouched.
+            events_report = None
+            if events is not None or from_events:
+                ev_list = events if events is not None \
+                    else st_events.load_events(from_events)
+                trip_dates = (norm_inputs or {}).get("dates") or dates or None
+                events_report = st_events.apply_events(
+                    analysis, ev_list, trip_dates)
+
             # -- geocode: fill missing lat/lng
             n_geocoded, n_missing = st_geocode.enrich_places(
                 analysis, skip=skip_geocode)
@@ -226,6 +237,8 @@ def research(destination=None, *, vibe="all", dates=None, budget_tier=None,
             rec["n_missing_coords"] = n_missing
             if inputs_report is not None:
                 rec["inputs_report"] = inputs_report
+            if events_report is not None:
+                rec["events_report"] = events_report
             return rec
         except Exception as e:
             store.fail_run(run_id, e)
@@ -281,6 +294,9 @@ def main(argv=None):
     ap.add_argument("--budget-per-day", type=float, default=None)
     ap.add_argument("--exclude-visited", action="store_true",
                     help="drop places marked visited in earlier runs")
+    ap.add_argument("--from-events", default=None,
+                    help="JSON events file (list or {events: [...]}) to "
+                         "attach to places for the trip dates (issue #193)")
     ap.add_argument("--queries",
                     help="comma-separated rednote search terms for collect")
     ap.add_argument("--n", type=int, default=6, dest="n_per_query")
@@ -325,6 +341,7 @@ def main(argv=None):
         rec = research(
             destination=a.destination, vibe=a.vibe, dates=dates,
             budget_tier=a.budget_tier, inputs=inputs,
+            from_events=a.from_events,
             queries=[q.strip() for q in a.queries.split(",")] if a.queries else None,
             n_per_query=a.n_per_query,
             from_raw=a.from_raw, from_analysis=a.from_analysis,

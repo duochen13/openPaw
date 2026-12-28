@@ -42,14 +42,20 @@ def write_csv(obj, out_path, region="NT, Canada"):
     with open(out_path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["Name", "Address", "Latitude", "Longitude", "Type",
-                    "Why people love it", "Source", "Google Maps link"])
+                    "Why people love it", "Source", "Google Maps link",
+                    "Event", "Event start", "Event end", "Event source"])
         for p in obj.get("places", []):
+            ev = p.get("event") or {}
             w.writerow([_csv_cell(p["name"]), _csv_cell(address_for(p, suffix)),
                         p.get("lat") or "", p.get("lng") or "",
                         _csv_cell(p.get("type", "")),
                         _csv_cell(p.get("why_loved", "")),
                         _csv_cell((p.get("source_urls") or [""])[0]),
-                        _csv_cell(p.get("map_link") or "")])
+                        _csv_cell(p.get("map_link") or ""),
+                        _csv_cell(ev.get("name", "")),
+                        _csv_cell(ev.get("start_date", "")),
+                        _csv_cell(ev.get("end_date", "")),
+                        _csv_cell(ev.get("source_url", ""))])
     return len(obj.get("places", []))
 
 
