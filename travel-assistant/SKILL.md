@@ -39,6 +39,14 @@ is unclear: interest vibe (food / sights / cafes / nightlife / all) and whether 
 publish to Notion (default: yes). Pick a short slug (e.g. `lisbon`, `tokyo`). Skip
 the question for a clearly-scoped request and state your assumptions instead.
 
+Run inputs beyond the destination follow the v1 schema in
+`travel_assistant/run_inputs.py` (issue #196): trip dates, budget tier or
+per-day budget, interests, and base area are all optional.
+Accept a free-text brief ("3 foodie days in NYC, staying in Williamsburg,
+~$150/day") and record it verbatim; the pipeline parses what it can and the
+rest stays an assumption.
+Never block a clearly-scoped request with a long form.
+
 ### Step 1 — Collect from rednote (`scripts/collect_rednote.py`)
 Build 4–6 focused search terms mixing the destination with intent words. Prefer
 Chinese terms (rednote is Chinese-first) plus the destination name, e.g. for Lisbon:

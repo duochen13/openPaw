@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 
 from . import collectors as collectors_mod
 from . import paths
+from . import run_inputs as run_inputs_mod
 from . import store as store_mod
 from .stages import collect as st_collect
 from .stages import analyze as st_analyze
@@ -50,10 +51,17 @@ def research(destination=None, *, vibe="all", dates=None, budget_tier=None,
              queries=None, n_per_query=6,
              from_raw=None, from_analysis=None, analyzer=None,
              collector=None, skip_geocode=False, region="", db_path=None,
-             no_analyze=False):
+             no_analyze=False, inputs=None):
     """Run the full pipeline and record it. Returns the completed run record.
 
     dates: optional {"start": "YYYY-MM-DD", "end": "YYYY-MM-DD"}.
+    inputs: optional run-inputs dict (issue #196, see run_inputs.py). May
+        carry a free-text "brief", which is parsed into structured fields;
+        the legacy vibe/dates/budget_tier arguments override it field by
+        field. Normalized inputs are recorded on the run and stamped onto
+        the analysis object. Filtering/re-ranking applies only when
+        `inputs` is passed — the legacy arguments alone keep their
+        record-only behaviour, so existing replay callers are unchanged.
     collector: a Collector instance (travel_assistant.collectors) or any
         callable with the signature collector(destination, queries,
         n_per_query=6) -> raw_path. Defaults to the rednote collector.
@@ -83,12 +91,28 @@ def research(destination=None, *, vibe="all", dates=None, budget_tier=None,
                     "destination is required (pass --destination, or derive it "
                     "from --from-analysis / --from-raw)")
         slug = paths.slugify(destination)
+
+        # -- run inputs (issue #196): brief -> parsed -> explicit legacy
+        #    arguments win field by field. Destination-only runs normalize
+        #    to the pre-#196 behaviour.
+        norm_inputs = None
+        if inputs or vibe != "all" or dates or budget_tier:
+            merged = run_inputs_mod.merge_inputs(
+                run_inputs_mod.parse_brief((inputs or {}).get("brief"))
+                if (inputs or {}).get("brief") else {},
+                inputs or {},
+                {"vibe": vibe if vibe != "all" else None,
+                 "dates": dates, "budget_tier": budget_tier})
+            norm_inputs = run_inputs_mod.normalize_inputs(
+                merged, destination=destination)
+            dates = norm_inputs.get("dates") or {}
+            budget_tier = norm_inputs.get("budget_tier") or budget_tier
         dates = dates or {}
 
         run_id = store.create_run(
             destination=destination, slug=slug, vibe=vibe,
             date_start=dates.get("start"), date_end=dates.get("end"),
-            budget_tier=budget_tier,
+            budget_tier=budget_tier, inputs=norm_inputs,
             source_mode=(analysis or {}).get("source_mode"),
             raw_path=raw_path, analysis_path=analysis_path,
             started_at=started_at)
@@ -100,6 +124,9 @@ def research(destination=None, *, vibe="all", dates=None, budget_tier=None,
                     raw_path = str(from_raw)
                     raw = st_collect.load_raw(raw_path)
                 else:
+                    if not queries and norm_inputs:
+                        queries = run_inputs_mod.build_queries(
+                            destination, norm_inputs)
                     if not queries:
                         raise ValueError(
                             "collect needs --queries (or --from-raw to replay "
@@ -147,6 +174,18 @@ def research(destination=None, *, vibe="all", dates=None, budget_tier=None,
             # -- validate (raises on INVALID; run marked failed below)
             st_validate.check(analysis)
 
+            # -- run inputs (issue #196): filter + re-rank + fit reasons.
+            #    Runs before geocode/map so every artifact sees the same
+            #    ordered, filtered set. Visited exclusion reads the store.
+            #    Only when inputs= was passed (see docstring).
+            inputs_report = None
+            if norm_inputs and inputs is not None:
+                analysis["inputs"] = norm_inputs
+                visited = (store.visited_names(destination)
+                           if norm_inputs.get("exclude_visited") else ())
+                inputs_report = run_inputs_mod.apply_inputs(
+                    analysis, norm_inputs, visited_names=visited)
+
             # -- geocode: fill missing lat/lng
             n_geocoded, n_missing = st_geocode.enrich_places(
                 analysis, skip=skip_geocode)
@@ -178,6 +217,8 @@ def research(destination=None, *, vibe="all", dates=None, budget_tier=None,
             rec["duration_s"] = time.monotonic() - t0
             rec["artifacts"] = artifacts
             rec["n_missing_coords"] = n_missing
+            if inputs_report is not None:
+                rec["inputs_report"] = inputs_report
             return rec
         except Exception as e:
             store.fail_run(run_id, e)
@@ -222,6 +263,17 @@ def main(argv=None):
     ap.add_argument("--dates-start", default=None)
     ap.add_argument("--dates-end", default=None)
     ap.add_argument("--budget-tier", default=None)
+    ap.add_argument("--brief", default=None,
+                    help="free-text brief parsed into run inputs, e.g. "
+                         "'3 foodie days, staying in Williamsburg, $150/day'")
+    ap.add_argument("--interests", default=None,
+                    help="comma-separated interests (food, sights, cafes, "
+                         "nightlife, shopping, ...)")
+    ap.add_argument("--base-area", default=None,
+                    help="neighbourhood to anchor ranking to")
+    ap.add_argument("--budget-per-day", type=float, default=None)
+    ap.add_argument("--exclude-visited", action="store_true",
+                    help="drop places marked visited in earlier runs")
     ap.add_argument("--queries",
                     help="comma-separated rednote search terms for collect")
     ap.add_argument("--n", type=int, default=6, dest="n_per_query")
@@ -250,10 +302,22 @@ def main(argv=None):
     dates = None
     if a.dates_start or a.dates_end:
         dates = {"start": a.dates_start, "end": a.dates_end}
+    inputs = None
+    if a.brief or a.interests or a.base_area or a.budget_per_day \
+            or a.exclude_visited or a.budget_tier or a.dates_start \
+            or a.dates_end:
+        inputs = {
+            "brief": a.brief,
+            "interests": [i.strip() for i in a.interests.split(",")]
+            if a.interests else None,
+            "base_area": a.base_area,
+            "budget_per_day": a.budget_per_day,
+            "exclude_visited": a.exclude_visited or None,
+        }
     try:
         rec = research(
             destination=a.destination, vibe=a.vibe, dates=dates,
-            budget_tier=a.budget_tier,
+            budget_tier=a.budget_tier, inputs=inputs,
             queries=[q.strip() for q in a.queries.split(",")] if a.queries else None,
             n_per_query=a.n_per_query,
             from_raw=a.from_raw, from_analysis=a.from_analysis,

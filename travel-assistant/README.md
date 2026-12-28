@@ -109,6 +109,27 @@ See `SKILL.md` for the full workflow and
 `docs/superpowers/specs/2026-07-02-travel-assistant-design.md` for rationale.
 Booking and multi-day route *sequencing* are planned future phases.
 
+## Run inputs (issue #196)
+
+A run takes more than a destination.
+The v1 schema lives in `travel_assistant/run_inputs.py`.
+Every field except the destination is optional.
+A destination-only run behaves exactly as before.
+
+| Field | CLI | Effect |
+|---|---|---|
+| `brief` | `--brief "..."` | Free text parsed into the fields below and recorded verbatim |
+| `dates` | `--dates-start/--dates-end` | Trip window; drives seasonal flags now and events (#193) |
+| `budget_tier` / `budget_per_day` | `--budget-tier` / `--budget-per-day` | `shoestring` drops splurge-tier places; tier matches earn a fit reason |
+| `interests` | `--interests food,cafes` | Matching place types are boosted and earn a fit reason |
+| `base_area` | `--base-area Williamsburg` | Places in the base area are boosted and earn a fit reason |
+| `exclude_visited` | `--exclude-visited` | Drops places marked visited in earlier runs |
+
+Each kept place is stamped with `fit_reasons`, so the output can say why it made the cut.
+Runs record their normalized inputs in the run store.
+Mark places visited with `python -m travel_assistant.runs mark-visited <run_id> "<name>"`.
+A later run for the same destination can then exclude them.
+
 ## Getting the places into Google Maps
 
 Google has no public API that writes pins into a user's account.
