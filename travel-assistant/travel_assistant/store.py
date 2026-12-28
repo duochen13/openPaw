@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS runs (
   date_start       TEXT,
   date_end         TEXT,
   budget_tier      TEXT,
+  inputs           TEXT,                   -- JSON run-inputs (issue #196)
   source_mode      TEXT,
   raw_path         TEXT,
   analysis_path    TEXT,
@@ -58,6 +59,7 @@ CREATE TABLE IF NOT EXISTS places (
   rating             REAL,
   map_link           TEXT,
   geocode_confidence REAL,
+  status             TEXT,                 -- want-to-go | booked | visited
   tags               TEXT                  -- JSON list
 );
 CREATE INDEX IF NOT EXISTS idx_places_run ON places(run_id);
@@ -81,11 +83,16 @@ class RunStore:
         self._migrate()
 
     def _migrate(self):
-        """Bring pre-#76 databases up to the current schema."""
-        cols = [r[1] for r in self._conn.execute("PRAGMA table_info(places)")]
-        if "source" not in cols:
+        """Bring older databases up to the current schema."""
+        pcols = [r[1] for r in self._conn.execute("PRAGMA table_info(places)")]
+        if "source" not in pcols:
             self._conn.execute("ALTER TABLE places ADD COLUMN source TEXT")
-            self._conn.commit()
+        if "status" not in pcols:
+            self._conn.execute("ALTER TABLE places ADD COLUMN status TEXT")
+        rcols = [r[1] for r in self._conn.execute("PRAGMA table_info(runs)")]
+        if "inputs" not in rcols:
+            self._conn.execute("ALTER TABLE runs ADD COLUMN inputs TEXT")
+        self._conn.commit()
 
     def close(self):
         self._conn.close()
@@ -99,17 +106,45 @@ class RunStore:
     # -- writes ---------------------------------------------------------
     def create_run(self, destination, slug, vibe="all", date_start=None,
                    date_end=None, budget_tier=None, source_mode=None,
-                   raw_path=None, analysis_path=None, started_at=None):
+                   raw_path=None, analysis_path=None, started_at=None,
+                   inputs=None):
         cur = self._conn.execute(
             """INSERT INTO runs (run_uuid, destination, slug, vibe, date_start,
-                                 date_end, budget_tier, source_mode, raw_path,
-                                 analysis_path, status, started_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'running', ?)""",
+                                 date_end, budget_tier, inputs, source_mode,
+                                 raw_path, analysis_path, status, started_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'running', ?)""",
             (uuid.uuid4().hex, destination, slug, vibe, date_start, date_end,
-             budget_tier, source_mode, raw_path, analysis_path,
+             budget_tier,
+             json.dumps(inputs, ensure_ascii=False) if inputs else None,
+             source_mode, raw_path, analysis_path,
              started_at or _now_iso()))
         self._conn.commit()
         return cur.lastrowid
+
+    # -- visited feedback (issue #196) ------------------------------------
+    def mark_visited(self, run_id, names):
+        """Mark places of one run as visited. Returns rows updated."""
+        wanted = {" ".join(str(n).lower().split()) for n in names}
+        rows = self._conn.execute(
+            "SELECT id, name FROM places WHERE run_id = ?", (run_id,)).fetchall()
+        ids = [r["id"] for r in rows
+               if " ".join(str(r["name"]).lower().split()) in wanted]
+        for pid in ids:
+            self._conn.execute(
+                "UPDATE places SET status = 'visited' WHERE id = ?", (pid,))
+        self._conn.commit()
+        return len(ids)
+
+    def visited_names(self, destination=None):
+        """Names marked visited in any earlier run (optionally per destination)."""
+        q = ("SELECT DISTINCT places.name FROM places "
+             "JOIN runs ON runs.id = places.run_id "
+             "WHERE places.status = 'visited'")
+        args = []
+        if destination:
+            q += " AND runs.destination = ?"
+            args.append(destination)
+        return [r[0] for r in self._conn.execute(q, args)]
 
     def update_run(self, run_id, **fields):
         allowed = {"source_mode", "raw_path", "analysis_path", "kml_path",
@@ -177,6 +212,7 @@ class RunStore:
         if row is None:
             return None
         rec = dict(row)
+        rec["inputs"] = json.loads(rec["inputs"]) if rec.get("inputs") else None
         rec["places"] = [
             dict(p) for p in self._conn.execute(
                 "SELECT * FROM places WHERE run_id = ? ORDER BY id", (run_id,))]
@@ -193,7 +229,12 @@ class RunStore:
             args.append(destination)
         q += " ORDER BY id DESC LIMIT ?"
         args.append(limit)
-        return [dict(r) for r in self._conn.execute(q, args)]
+        out = []
+        for r in self._conn.execute(q, args):
+            d = dict(r)
+            d["inputs"] = json.loads(d["inputs"]) if d.get("inputs") else None
+            out.append(d)
+        return out
 
     def latest_run(self, destination=None):
         rows = self.list_runs(limit=1, destination=destination)

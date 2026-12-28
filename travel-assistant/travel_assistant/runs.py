@@ -20,6 +20,11 @@ def main(argv=None):
     p_show.add_argument("--places", action="store_true",
                         help="include the per-place rows")
 
+    p_vis = sub.add_parser("mark-visited",
+                           help="mark places of a run as visited (issue #196)")
+    p_vis.add_argument("run_id", type=int)
+    p_vis.add_argument("names", nargs="+", help="place names, as recorded")
+
     a = ap.parse_args(argv)
     db = a.db or paths.runs_db_path()
     st = store_mod.RunStore(db)
@@ -40,6 +45,10 @@ def main(argv=None):
                 rec = {k: v for k, v in rec.items() if k != "places"}
                 rec["n_place_rows"] = len(st.get_run(a.run_id)["places"])
             print(json.dumps(rec, indent=2, ensure_ascii=False)[:6000])
+        elif a.cmd == "mark-visited":
+            n = st.mark_visited(a.run_id, a.names)
+            print(f"marked {n} place(s) visited in run #{a.run_id}")
+            return 0 if n else 1
     finally:
         st.close()
     return 0
