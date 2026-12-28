@@ -130,6 +130,16 @@ Runs record their normalized inputs in the run store.
 Mark places visited with `python -m travel_assistant.runs mark-visited <run_id> "<name>"`.
 A later run for the same destination can then exclude them.
 
+## Text summary (issue #195)
+
+Every run also writes a phone-first Markdown summary next to the map artifacts.
+The file is `data/maps/{slug}_summary_{ts}.md`.
+It renders from the same validated analysis as the map, KML, and CSV.
+Places are ranked and grouped by area.
+Each entry carries the verbatim why-loved quote, a tappable Google Maps link, and the source link.
+Places without coordinates appear here even though they never become map pins.
+Regenerate one from any saved analysis with `python -m travel_assistant.text_summary <analysis.json>`.
+
 ## Getting the places into Google Maps
 
 Google has no public API that writes pins into a user's account.

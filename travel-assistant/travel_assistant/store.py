@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS runs (
   kml_path         TEXT,
   map_html_path    TEXT,
   csv_path         TEXT,
+  text_path        TEXT,                   -- Markdown summary (issue #195)
   n_places         INTEGER,
   n_geocoded       INTEGER,
   status           TEXT NOT NULL,          -- running | complete | failed
@@ -92,6 +93,8 @@ class RunStore:
         rcols = [r[1] for r in self._conn.execute("PRAGMA table_info(runs)")]
         if "inputs" not in rcols:
             self._conn.execute("ALTER TABLE runs ADD COLUMN inputs TEXT")
+        if "text_path" not in rcols:
+            self._conn.execute("ALTER TABLE runs ADD COLUMN text_path TEXT")
         self._conn.commit()
 
     def close(self):
@@ -148,8 +151,8 @@ class RunStore:
 
     def update_run(self, run_id, **fields):
         allowed = {"source_mode", "raw_path", "analysis_path", "kml_path",
-                   "map_html_path", "csv_path", "n_places", "n_geocoded",
-                   "status", "error", "ended_at", "duration_s"}
+                   "map_html_path", "csv_path", "text_path", "n_places",
+                   "n_geocoded", "status", "error", "ended_at", "duration_s"}
         sets = [f"{k} = ?" for k in fields if k in allowed]
         if not sets:
             return
@@ -159,7 +162,8 @@ class RunStore:
         self._conn.commit()
 
     def complete_run(self, run_id, n_places, n_geocoded, kml_path=None,
-                     map_html_path=None, csv_path=None, started_at=None):
+                     map_html_path=None, csv_path=None, text_path=None,
+                     started_at=None):
         ended = _now_iso()
         duration = None
         if started_at:
@@ -171,6 +175,7 @@ class RunStore:
         self.update_run(run_id, status="complete", n_places=n_places,
                         n_geocoded=n_geocoded, kml_path=kml_path,
                         map_html_path=map_html_path, csv_path=csv_path,
+                        text_path=text_path,
                         ended_at=ended, duration_s=duration)
 
     def fail_run(self, run_id, error):
