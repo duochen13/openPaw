@@ -172,6 +172,14 @@ Then tell the user how to load it (this is the "mark in Google Maps" step):
 Run this even under `--no-publish` (the KML is the deliverable); only the Notion
 step is skipped in that mode.
 
+When trip dates are known, also collect current/upcoming events for the
+destination in that window (festivals, exhibitions, markets, seasonal
+openings/closures, pop-ups), each with a real source URL and dates — never
+invent an event (issue #193).
+Save them as JSON records `{name, place_name, start_date, end_date, source_url}`
+and pass `--from-events` to the research run; in-window events attach to
+their place and are boosted, expired ones are excluded.
+
 ## Step 8 — Interactive Google Map viewer (`data/maps/{slug}_map.html`)
 This runs **automatically as part of Step 7** (`build_map.py` calls
 `build_gmap_html.write_map_html` on the same geocoded data) — it is the final
