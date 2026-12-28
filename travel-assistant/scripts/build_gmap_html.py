@@ -81,12 +81,31 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   #routebox {{ position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); z-index: 5;
                display: none; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.3);
                padding: 6px 12px; font-size: 13px; max-width: 90%; }}
+  #exportbox {{ position: absolute; top: 10px; right: 10px; z-index: 6; background: #fff;
+                border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.3); padding: 6px;
+                display: flex; gap: 6px; align-items: center; font-size: 13px; }}
+  #exportbox select, #exportbox button {{ font-size: 13px; }}
+  #exportbox button {{ cursor: pointer; }}
   #searchbox {{ position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6;
                 width: min(340px, 82%); }}
   #searchbox gmp-place-autocomplete {{ width: 100%; box-shadow: 0 1px 4px rgba(0,0,0,.3);
                 border-radius: 8px; background: #fff; }}
   .rb {{ cursor: pointer; user-select: none; }}
   .rb-note {{ color: #999; font-size: 11px; }}
+  #chatbox {{ position: absolute; right: 10px; bottom: 44px; z-index: 6; width: min(330px, calc(100% - 20px));
+               background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+               font-size: 13px; overflow: hidden; }}
+  #chatbox .chat-hd {{ padding: 7px 10px; font-weight: 600; cursor: pointer; display: flex;
+                        justify-content: space-between; }}
+  #chatbox .chat-body {{ display: none; }}
+  #chatbox.open .chat-body {{ display: block; }}
+  #chat-log {{ max-height: 260px; overflow-y: auto; padding: 6px 10px; }}
+  #chat-log .msg {{ margin: 0 0 7px; white-space: pre-wrap; }}
+  #chat-log .me {{ color: #1a73e8; }}
+  #chat-log .bot {{ color: #333; }}
+  #chat-form {{ display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid #eee; }}
+  #chat-input {{ flex: 1; min-width: 0; font-size: 13px; }}
+  #chat-form button {{ cursor: pointer; }}
   .route-label {{ position: absolute; transform: translate(-50%, -50%); background: #1a73e8; color: #fff;
                   font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px;
                   white-space: nowrap; box-shadow: 0 1px 2px rgba(0,0,0,.35); pointer-events: none; }}
@@ -94,12 +113,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 <div id="map"></div>
+<div id="exportbox"><label for="export-format">Export</label><select id="export-format"><option value="kml">KML (Google My Maps)</option><option value="csv">CSV</option><option value="json">JSON</option></select><button id="export-btn" type="button">Download</button></div>
 <div id="searchbox"></div>
 <div id="legend"></div>
 <div id="routebox"></div>
+<div id="chatbox"><div class="chat-hd" id="chat-toggle"><span>Chat</span><span id="chat-caret">▸</span></div><div class="chat-body"><div id="chat-log"></div><form id="chat-form"><input id="chat-input" type="text" placeholder="Try: remove cafes · why is Russ here? · list" autocomplete="off"><button type="submit">Send</button></form></div></div>
 <div id="footer">{footer}</div>
 <script>
 const PLACES = {places_json};
+const EXPORT_DEST = {destination_json};
 let MAP = null;
 let INFO = null;
 
@@ -196,6 +218,8 @@ function initMap() {{
 }}
 //__ROUTE_JS__
 //__SEARCH_JS__
+//__EXPORT_JS__
+//__CHAT_JS__
 </script>
 <script async
   src="https://maps.googleapis.com/maps/api/js?key={api_key}&libraries=routes,places&callback=initMap">
@@ -458,6 +482,200 @@ function removePlace(id) {
 """
 
 
+CHAT_JS = r"""
+// --- Chatbox (issue #194): local command set over PLACES. No backend / no LLM in v1.
+// Commands: remove <name|category> · show only <category> · show all · list [category]
+//           why is <name> here? · add <place name> (Places API) · reset · help
+var CHAT_CAT_WORDS = {
+  cafe: "cafe", cafes: "cafe", coffee: "cafe", bakery: "cafe",
+  restaurant: "restaurant", restaurants: "restaurant", food: "restaurant",
+  bar: "bar", bars: "bar", nightlife: "bar",
+  sight: "sight", sights: "sight", outdoors: "sight",
+  shop: "shop", shops: "shop", market: "shop", shopping: "shop", other: "other"
+};
+function chatSay(text, who) {
+  var log = document.getElementById("chat-log");
+  var d = document.createElement("div");
+  d.className = "msg " + (who || "bot"); d.textContent = text;
+  log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+function chatFind(term) {
+  // Normalize curly apostrophes (e.g. "Katz’s") so typed "katz's" still matches.
+  var t = term.toLowerCase().replace(/[’‘]/g, "'");
+  return PLACES.filter(function (p) {
+    return p.name.toLowerCase().replace(/[’‘]/g, "'").indexOf(t) >= 0;
+  });
+}
+function chatSetOnly(cat) {
+  Object.keys(SELECTED).forEach(function (k) { SELECTED[k] = (k === cat); });
+  Object.keys(MARKERS_BY_CAT).forEach(function (k) {
+    (MARKERS_BY_CAT[k] || []).forEach(function (m) { m.setVisible(SELECTED[k]); });
+  });
+  buildLegend(PRESENT); rebuildRoute();
+}
+function chatShowAll() {
+  Object.keys(SELECTED).forEach(function (k) { SELECTED[k] = true; });
+  Object.keys(MARKERS_BY_CAT).forEach(function (k) {
+    (MARKERS_BY_CAT[k] || []).forEach(function (m) { m.setVisible(true); });
+  });
+  buildLegend(PRESENT); rebuildRoute();
+}
+function chatRemoveMatches(matches, label) {
+  if (!matches.length) { chatSay("No pins match " + label + "."); return; }
+  var names = matches.map(function (p) { return p.name; });
+  // copy ids first: removePlace() splices PLACES while we iterate
+  matches.map(function (p) { return p.id; }).forEach(function (id) { removePlace(id); });
+  chatSay("Removed " + names.length + ": " + names.join(", ") +
+          ". Export now reflects this. Say 'reset' to restore the original set.");
+}
+async function chatAdd(term) {
+  // Reuse an already-collected pin that was filtered out? PLACES holds every pin,
+  // so a name match here means it exists — just make its category visible.
+  var existing = chatFind(term);
+  if (existing.length) {
+    existing.forEach(function (p) { SELECTED[catFor(p.type)] = true; });
+    Object.keys(MARKERS_BY_CAT).forEach(function (k) {
+      (MARKERS_BY_CAT[k] || []).forEach(function (m) { m.setVisible(SELECTED[k]); });
+    });
+    buildLegend(PRESENT); rebuildRoute();
+    chatSay(existing[0].name + " is already on the map — made sure it's visible.");
+    return;
+  }
+  try {
+    var lib = await google.maps.importLibrary("places");
+    var res = await lib.Place.searchByText({textQuery: term + " " + EXPORT_DEST,
+      fields: ["displayName", "location", "formattedAddress"], maxResultCount: 1});
+    var place = res && res.places && res.places[0];
+    if (!place) { chatSay("Couldn't find '" + term + "' via Google Places."); return; }
+    addPlace(place.displayName || term, place.formattedAddress || "",
+             place.location.lat(), place.location.lng());
+    chatSay("Added " + (place.displayName || term) + " (pink 'Added by you' pin).");
+  } catch (e) {
+    chatSay("Adding needs the Google Places API. Use the search box at the top instead.");
+  }
+}
+function chatHandle(raw) {
+  var text = raw.trim();
+  if (!text) return;
+  chatSay(text, "me");
+  var lower = text.toLowerCase();
+  var m;
+  if (lower === "help") {
+    chatSay("Try: 'remove cafes' · 'remove Russ' · 'show only restaurants' · 'show all' · " +
+            "'list' · 'why is Russ here?' · 'add Blue Bottle' · 'count' · 'reset'");
+  } else if (lower === "reset") {
+    chatSay("Restoring the original set…"); location.reload();
+  } else if (lower === "show all" || lower === "all") {
+    chatShowAll(); chatSay("Showing all " + PLACES.length + " pins.");
+  } else if (lower === "count") {
+    chatSay(PLACES.length + " pins on the map (" + exportPlaces().length + " currently visible).");
+  } else if (lower === "list" || lower.indexOf("list ") === 0) {
+    var catWord = lower.slice(5).trim();
+    var list = PLACES.filter(function (p) {
+      return !catWord || catFor(p.type) === CHAT_CAT_WORDS[catWord] || p.type === catWord;
+    });
+    chatSay(list.length ? list.map(function (p) { return "• " + p.name + " (" + p.type + ")"; }).join("\n")
+                        : "Nothing matches.");
+  } else if ((m = lower.match(/^show only (.+)$/))) {
+    var c = CHAT_CAT_WORDS[m[1].trim()];
+    if (!c) { chatSay("Don't know category '" + m[1] + "'. Try cafes, restaurants, bars, sights, shops."); }
+    else { chatSetOnly(c); chatSay("Showing only " + CATS[c].label + ". Say 'show all' to undo."); }
+  } else if ((m = lower.match(/^remove (?:all )?(?:the )?(.+)$/))) {
+    var term = m[1].replace(/[.?]$/, "").trim();
+    var cc = CHAT_CAT_WORDS[term];
+    if (cc) chatRemoveMatches(PLACES.filter(function (p) { return catFor(p.type) === cc; }), "'" + term + "'");
+    else chatRemoveMatches(chatFind(term), "'" + term + "'");
+  } else if ((m = lower.match(/^why is (.+?) (?:here|on (?:the|here|this).*)\??$/)) || (m = lower.match(/^why (.+)\??$/))) {
+    var found = chatFind(m[1].replace(/[?']+$/, "").trim());
+    if (!found.length) chatSay("No pin matches '" + m[1] + "'.");
+    else found.slice(0, 3).forEach(function (p) {
+      var src = (p.source_urls && p.source_urls[0]) ? "\nSource: " + p.source_urls[0] : "";
+      chatSay(p.name + " (" + [p.type, p.area].filter(Boolean).join(" · ") + "): " +
+              (p.why_loved || "Added by you") + src);
+    });
+  } else if ((m = text.match(/^add (.+)$/i))) {
+    chatAdd(m[1].trim());
+  } else {
+    chatSay("I only understand a small command set in v1 — say 'help'.");
+  }
+}
+(function initChat() {
+  var box = document.getElementById("chatbox");
+  document.getElementById("chat-toggle").addEventListener("click", function () {
+    box.classList.toggle("open");
+    document.getElementById("chat-caret").textContent = box.classList.contains("open") ? "▾" : "▸";
+    if (box.classList.contains("open")) document.getElementById("chat-input").focus();
+  });
+  document.getElementById("chat-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = document.getElementById("chat-input");
+    chatHandle(input.value); input.value = "";
+  });
+  chatSay("Ask me to edit this map — say 'help' for what I understand.");
+})();
+"""
+
+
+EXPORT_JS = r"""
+// --- Export visible pins as KML / CSV / JSON (client-side download, no server).
+function exportSlug() {
+  return (EXPORT_DEST || "trip").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "trip";
+}
+function exportPlaces() {
+  return PLACES.filter(function (p) { return SELECTED[catFor(p.type)] !== false; });
+}
+function cleanPlace(p) {
+  var o = {};
+  ["name","type","area","why_loved","source_urls","map_link","rating","lat","lng","tags","mention_count","sentiment"].forEach(function (k) {
+    if (p[k] !== undefined) o[k] = p[k];
+  });
+  return o;
+}
+function downloadBlob(name, text, mime) {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type: mime}));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+}
+function xmlEsc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function csvCell(v) {
+  var s = v == null ? "" : (Array.isArray(v) ? v.join("; ") : String(v));
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;  // neutralize spreadsheet formulas
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+function exportKML(list) {
+  var rows = list.filter(function (p) { return typeof p.lat === "number" && typeof p.lng === "number"; })
+    .map(function (p) {
+      var desc = [p.type, p.area, p.why_loved].filter(Boolean).join(" · ");
+      return "<Placemark><name>" + xmlEsc(p.name) + "</name><description>" + xmlEsc(desc) +
+        "</description><Point><coordinates>" + p.lng + "," + p.lat + ",0</coordinates></Point></Placemark>";
+    });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>' +
+    xmlEsc(EXPORT_DEST) + "</name>" + rows.join("") + "</Document></kml>";
+}
+function exportCSV(list) {
+  var head = ["Name","Type","Area","Why people love it","Source","Google Maps link","Rating","Latitude","Longitude"];
+  var lines = [head.map(csvCell).join(",")];
+  list.forEach(function (p) {
+    lines.push([p.name, p.type, p.area, p.why_loved, (p.source_urls || [])[0] || "", p.map_link || "",
+                p.rating == null ? "" : p.rating, p.lat == null ? "" : p.lat, p.lng == null ? "" : p.lng].map(csvCell).join(","));
+  });
+  return lines.join("\n");
+}
+document.getElementById("export-btn").addEventListener("click", function () {
+  var fmt = document.getElementById("export-format").value;
+  var list = exportPlaces(), slug = exportSlug();
+  if (fmt === "kml") downloadBlob(slug + ".kml", exportKML(list), "application/vnd.google-earth.kml+xml");
+  else if (fmt === "csv") downloadBlob(slug + "_places.csv", exportCSV(list), "text/csv");
+  else downloadBlob(slug + "_places.json",
+    JSON.stringify({destination: EXPORT_DEST, places: list.map(cleanPlace)}, null, 2), "application/json");
+});
+"""
+
+
 def build_html(data, api_key):
     places = data.get("places", [])
     kept, skipped = filter_places(places)
@@ -475,8 +693,10 @@ def build_html(data, api_key):
         title="Map — " + html_escape(dest),
         footer=footer,
         places_json=safe_json(kept),
+        destination_json=safe_json(dest),
         api_key=api_key,
-    ).replace("//__ROUTE_JS__", ROUTE_JS).replace("//__SEARCH_JS__", SEARCH_JS)
+    ).replace("//__ROUTE_JS__", ROUTE_JS).replace("//__SEARCH_JS__", SEARCH_JS) \
+     .replace("//__EXPORT_JS__", EXPORT_JS).replace("//__CHAT_JS__", CHAT_JS)
     return html, kept, skipped
 
 

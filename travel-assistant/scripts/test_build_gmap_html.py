@@ -105,6 +105,34 @@ def test_build_html_has_places_search():
     assert '"#D81B8C"' in html and '"Added by you"' in html  # the added-pin category
 
 
+def test_build_html_has_export():
+    data = {"destination": "Testville", "places": [
+        {"name": "A", "lat": 1.0, "lng": 2.0, "type": "restaurant"},
+    ]}
+    html, _, _ = m.build_html(data, "K")
+    assert "//__EXPORT_JS__" not in html
+    assert 'id="exportbox"' in html and 'id="export-format"' in html and 'id="export-btn"' in html
+    assert 'value="kml"' in html and 'value="csv"' in html and 'value="json"' in html
+    assert "function exportKML" in html and "function exportCSV" in html
+    assert "function downloadBlob" in html and "function exportPlaces" in html
+    assert "SELECTED[catFor(p.type)]" in html  # export follows the category filter
+    assert 'const EXPORT_DEST = "Testville"' in html
+
+
+def test_build_html_has_chatbox():
+    data = {"destination": "Testville", "places": [
+        {"name": "A", "lat": 1.0, "lng": 2.0, "type": "restaurant"},
+    ]}
+    html, _, _ = m.build_html(data, "K")
+    assert "//__CHAT_JS__" not in html
+    assert 'id="chatbox"' in html and 'id="chat-log"' in html and 'id="chat-input"' in html
+    assert "function chatHandle" in html and "CHAT_CAT_WORDS" in html
+    # reuses the existing pin machinery instead of replacing it (issue #194)
+    assert "removePlace(id)" in html and "addPlace(place.displayName" in html
+    assert "function chatSetOnly" in html and "function chatShowAll" in html
+    assert "show only" in html and "Restoring the original set" in html  # reset path
+
+
 def test_build_html_injects_real_key():
     data = {"destination": "Testville", "places": [{"name": "A", "lat": 1.0, "lng": 2.0}]}
     html, kept, _ = m.build_html(data, "REALKEY123")
