@@ -23,6 +23,7 @@ from . import collectors as collectors_mod
 from . import paths
 from . import run_inputs as run_inputs_mod
 from . import store as store_mod
+from . import text_summary as text_summary_mod
 from .stages import collect as st_collect
 from .stages import analyze as st_analyze
 from .stages import validate as st_validate
@@ -201,6 +202,11 @@ def research(destination=None, *, vibe="all", dates=None, budget_tier=None,
             artifacts = st_map.build_artifacts(
                 analysis, out_dir=paths.maps_dir(), region=region)
 
+            # -- text summary (issue #195): the no-map deliverable, from
+            #    the same validated data. Carries coord-less places too.
+            artifacts["text_path"] = text_summary_mod.write_summary(
+                analysis, out_dir=paths.maps_dir(), ts=_utc_ts())
+
             # -- record everything
             n_places = len(analysis.get("places", []))
             store.add_places(run_id, analysis.get("places", []))
@@ -211,6 +217,7 @@ def research(destination=None, *, vibe="all", dates=None, budget_tier=None,
                 kml_path=artifacts["kml_path"],
                 map_html_path=artifacts["map_html_path"],
                 csv_path=artifacts["csv_path"],
+                text_path=artifacts["text_path"],
                 started_at=started_at)
 
             rec = store.get_run(run_id)
@@ -349,6 +356,7 @@ def main(argv=None):
     print(f"  kml      : {art['kml_path']} ({art['n_pins']} pins)")
     print(f"  map html : {art['map_html_path']}")
     print(f"  csv      : {art['csv_path']} ({art['n_csv_rows']} rows)")
+    print(f"  summary  : {art['text_path']}")
     db = a.db or paths.runs_db_path()
     print(f"  run store: run #{rec['id']} recorded in {db}")
     return 0
