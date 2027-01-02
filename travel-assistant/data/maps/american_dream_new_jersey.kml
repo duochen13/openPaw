@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Travel — American Dream, New Jersey</name>
+    <Style id="restaurant"><IconStyle><color>ff0000ff</color></IconStyle></Style>
+    <Style id="cafe"><IconStyle><color>ff00a5ff</color></IconStyle></Style>
+    <Style id="bar"><IconStyle><color>ff800080</color></IconStyle></Style>
+    <Style id="sight"><IconStyle><color>ff00ff00</color></IconStyle></Style>
+    <Style id="shop"><IconStyle><color>ffff0000</color></IconStyle></Style>
+    <Style id="other"><IconStyle><color>ff808080</color></IconStyle></Style>
+    <Placemark>
+      <name>Big SNOW</name>
+      <description>the continent's only indoor real-snow ski slope, open all year.
+Area: American Dream
+https://www.plangotrip.com/2026/11/day-trip-american-dream-indoor-water.html
+https://www.cityguideny.com/article/american-dream-mall-open-new-jersey</description>
+      <styleUrl>#sight</styleUrl>
+      <Point><coordinates>-74.070232,40.8103613,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>SEA LIFE Aquarium</name>
+      <description>Walk-through ocean tunnel, tropical fish, sharks.
+Area: American Dream
+https://outletsnewjersey.com/shopping-guides/american-dream-mall-family-guide/</description>
+      <styleUrl>#sight</styleUrl>
+      <Point><coordinates>-74.0715609,40.8088567,0</coordinates></Point>
+    </Placemark>
+  </Document>
+</kml>

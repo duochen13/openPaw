@@ -1,0 +1,555 @@
+{
+  "destination": "American Dream, New Jersey",
+  "generated_at": "2027-01-02T16:19:26.511354Z",
+  "source_mode": "fallback",
+  "places": [
+    {
+      "name": "Nickelodeon Universe",
+      "type": "sight",
+      "area": "American Dream",
+      "why_loved": "largest indoor theme park in the Western Hemisphere",
+      "source_urls": [
+        "https://njmom.com/american-dream/",
+        "https://www.cityguideny.com/article/american-dream-mall-open-new-jersey",
+        "https://www.plangotrip.com/2026/11/day-trip-american-dream-indoor-water.html"
+      ],
+      "mention_count": 3,
+      "sentiment": "positive",
+      "tags": [
+        "indoor-theme-park",
+        "family",
+        "rides"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Nickelodeon%20Universe%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Big SNOW",
+      "type": "sight",
+      "area": "American Dream",
+      "why_loved": "the continent's only indoor real-snow ski slope, open all year.",
+      "source_urls": [
+        "https://www.plangotrip.com/2026/11/day-trip-american-dream-indoor-water.html",
+        "https://www.cityguideny.com/article/american-dream-mall-open-new-jersey"
+      ],
+      "mention_count": 2,
+      "sentiment": "positive",
+      "tags": [
+        "indoor-skiing",
+        "snow",
+        "year-round"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Big%20SNOW%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": 40.8103613,
+      "lng": -74.070232
+    },
+    {
+      "name": "DreamWorks Water Park",
+      "type": "sight",
+      "area": "American Dream",
+      "why_loved": "North America's largest indoor water park at 8.5 acres, with more than 40 slides, a 1.5-acre wave pool, a 1,600-foot water coaster, and a year-round tropical 81 degrees.",
+      "source_urls": [
+        "https://www.plangotrip.com/2026/11/day-trip-american-dream-indoor-water.html",
+        "https://xarlin.com/653/american-dream-mall-guide-2027/"
+      ],
+      "mention_count": 2,
+      "sentiment": "positive",
+      "tags": [
+        "indoor-water-park",
+        "family",
+        "slides"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=DreamWorks%20Water%20Park%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "H Mart Food Hall / Coca-Cola Eats / The Food Hall",
+      "type": "restaurant",
+      "area": "American Dream",
+      "why_loved": "more than 65 eateries",
+      "source_urls": [
+        "https://www.americandream.com/dining",
+        "https://newjersey.news12-frontend.prod.alticeustech.com/2026/12/03/road-trip-close-to-home-take-a-bite-out-of-american-dreams-massive-food-scene/1ey8S3BtuMGct7SbBLhe3C"
+      ],
+      "mention_count": 2,
+      "sentiment": "positive",
+      "tags": [
+        "food-hall",
+        "many-eateries"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=H%20Mart%20Food%20Hall%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Liberty Science Center",
+      "type": "sight",
+      "area": "Jersey City",
+      "why_loved": "tackling the 19-foot-tall Infinity Climber",
+      "source_urls": [
+        "https://visitnj.org/article/things-to-do-indoors",
+        "https://www.duchessapartments.com/blog/10-things-to-do-in-hudson-county,-nj"
+      ],
+      "mention_count": 2,
+      "sentiment": "positive",
+      "tags": [
+        "science",
+        "family",
+        "planetarium"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Liberty%20Science%20Center%20Jersey%20City%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Liberty State Park",
+      "type": "sight",
+      "area": "Jersey City",
+      "why_loved": "Statue of Liberty / Manhattan skyline views, ferries to Statue of Liberty/Ellis Island",
+      "source_urls": [
+        "https://www.thrillark.com/blog/things-to-do-new-jersey-metlife-stadium-world-cup-2026/",
+        "https://leisuregrouptravel.com/hudson-county-nj-attracts-groups-with-its-offerings/"
+      ],
+      "mention_count": 2,
+      "sentiment": "positive",
+      "tags": [
+        "park",
+        "skyline-views",
+        "ferries"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Liberty%20State%20Park%20Jersey%20City%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Marcus Live! Bar & Grille",
+      "type": "restaurant",
+      "area": "American Dream",
+      "why_loved": "signature chicken and waffles",
+      "source_urls": [
+        "https://newjersey.news12-frontend.prod.alticeustech.com/2026/12/03/road-trip-close-to-home-take-a-bite-out-of-american-dreams-massive-food-scene/1ey8S3BtuMGct7SbBLhe3C",
+        "https://bergencountyherald.com/article/east-rutherford-mall-hosts-food-crawl/"
+      ],
+      "mention_count": 2,
+      "sentiment": "positive",
+      "tags": [
+        "full-service",
+        "chicken-and-waffles"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Marcus%20Live%21%20Bar%20%26%20Grille%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Al Di La Ristorante",
+      "type": "restaurant",
+      "area": "East Rutherford",
+      "why_loved": "White-tablecloth vibes, rich pasta dishes",
+      "source_urls": [
+        "https://bergenrealestate.com/east-rutherford-nj-restaurants-2025/"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "italian",
+        "pasta",
+        "white-tablecloth"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Al%20Di%20La%20Ristorante%20East%20Rutherford%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Annabella's Kitchen",
+      "type": "restaurant",
+      "area": "East Rutherford",
+      "why_loved": "Known for massive sandwiches, Italian specialties, and that old-school Jersey warmth.",
+      "source_urls": [
+        "https://bergenrealestate.com/east-rutherford-nj-restaurants-2025/"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "sandwiches",
+        "italian"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Annabella%27s%20Kitchen%20East%20Rutherford%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "BB.Q Chicken",
+      "type": "restaurant",
+      "area": "American Dream",
+      "why_loved": "listed as best dining bets",
+      "source_urls": [
+        "https://trends.glance.com/story/articles/Food_Health/US/en/eater/s-PCPvnOr5-6fa3fdc3-9a02-508f-828b-b6405e52652b"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "chicken",
+        "eater-pick"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=BB.Q%20Chicken%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Carpaccio at American Dream Mall",
+      "type": "restaurant",
+      "area": "American Dream",
+      "why_loved": "OpenTable 4.6 rating, mall-side patio seating",
+      "source_urls": [
+        "https://www.opentable.com/r/carpaccio-at-american-dream-mall-east-rutherford"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "italian",
+        "patio"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Carpaccio%20at%20American%20Dream%20Mall%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Cortadito Coffee House",
+      "type": "cafe",
+      "area": "American Dream",
+      "why_loved": "listed as best dining bets",
+      "source_urls": [
+        "https://trends.glance.com/story/articles/Food_Health/US/en/eater/s-PCPvnOr5-6fa3fdc3-9a02-508f-828b-b6405e52652b"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "coffee",
+        "eater-pick"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Cortadito%20Coffee%20House%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Dream Wheel",
+      "type": "sight",
+      "area": "American Dream",
+      "why_loved": "observation wheel cited in roundups",
+      "source_urls": [
+        "https://www.thrillark.com/blog/things-to-do-new-jersey-metlife-stadium-world-cup-2026/"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "observation-wheel",
+        "views"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Dream%20Wheel%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Fiorentini",
+      "type": "restaurant",
+      "area": "Rutherford",
+      "why_loved": "the dressier option, with refined plates, an extensive wine list, and a genuinely romantic room.",
+      "source_urls": [
+        "https://northern-nj.huzi.site/blog/best-restaurants-rutherford-nj/"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "italian",
+        "wine",
+        "romantic"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Fiorentini%20Rutherford%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Gong Cha",
+      "type": "cafe",
+      "area": "American Dream",
+      "why_loved": "listed as best dining bets",
+      "source_urls": [
+        "https://trends.glance.com/story/articles/Food_Health/US/en/eater/s-PCPvnOr5-6fa3fdc3-9a02-508f-828b-b6405e52652b"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "tea",
+        "eater-pick"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Gong%20Cha%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Hoboken waterfront / Pier A Park",
+      "type": "sight",
+      "area": "Hoboken",
+      "why_loved": "Manhattan skyline walk",
+      "source_urls": [
+        "https://sophieathome.com/25-best-fun-things-to-do-in-hudson-county/"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "waterfront",
+        "park",
+        "skyline-views"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Hoboken%20waterfront%20Hoboken%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Jarana",
+      "type": "restaurant",
+      "area": "American Dream",
+      "why_loved": "listed as best dining bets",
+      "source_urls": [
+        "https://trends.glance.com/story/articles/Food_Health/US/en/eater/s-PCPvnOr5-6fa3fdc3-9a02-508f-828b-b6405e52652b"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "eater-pick"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Jarana%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Jollibee",
+      "type": "restaurant",
+      "area": "American Dream",
+      "why_loved": "listed as best dining bets",
+      "source_urls": [
+        "https://trends.glance.com/story/articles/Food_Health/US/en/eater/s-PCPvnOr5-6fa3fdc3-9a02-508f-828b-b6405e52652b"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "eater-pick"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Jollibee%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "LEGOLAND Discovery Center",
+      "type": "sight",
+      "area": "American Dream",
+      "why_loved": "Build-and-play zones, a LEGO-themed ride, and a 4D cinema.",
+      "source_urls": [
+        "https://www.cityguideny.com/article/american-dream-mall-open-new-jersey"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "lego",
+        "family",
+        "4d-cinema"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=LEGOLAND%20Discovery%20Center%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "MetLife Stadium",
+      "type": "sight",
+      "area": "East Rutherford",
+      "why_loved": "Giants/Jets games and concerts",
+      "source_urls": [
+        "https://www.thrillark.com/blog/things-to-do-new-jersey-metlife-stadium-world-cup-2026/"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "stadium",
+        "sports",
+        "concerts"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=MetLife%20Stadium%20East%20Rutherford%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Nan Xiang",
+      "type": "restaurant",
+      "area": "American Dream",
+      "why_loved": "soup dumplings sampled on the Taste the Dream Food Crawl",
+      "source_urls": [
+        "https://bergencountyherald.com/article/east-rutherford-mall-hosts-food-crawl/"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "soup-dumplings"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Nan%20Xiang%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Paisano's",
+      "type": "restaurant",
+      "area": "Rutherford",
+      "why_loved": "the borough's Italian anchor, serving classic pasta, seafood, and homemade desserts for decades.",
+      "source_urls": [
+        "https://northern-nj.huzi.site/blog/best-restaurants-rutherford-nj/"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "italian",
+        "pasta",
+        "seafood"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Paisano%27s%20Rutherford%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Rutherford Pancake House",
+      "type": "restaurant",
+      "area": "Rutherford",
+      "why_loved": "breakfast anchor cited in local guide",
+      "source_urls": [
+        "https://northern-nj.huzi.site/blog/best-restaurants-rutherford-nj/"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "breakfast",
+        "pancakes"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Rutherford%20Pancake%20House%20Rutherford%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "SEA LIFE Aquarium",
+      "type": "sight",
+      "area": "American Dream",
+      "why_loved": "Walk-through ocean tunnel, tropical fish, sharks.",
+      "source_urls": [
+        "https://outletsnewjersey.com/shopping-guides/american-dream-mall-family-guide/"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "aquarium",
+        "family"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=SEA%20LIFE%20Aquarium%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": 40.8088567,
+      "lng": -74.0715609
+    },
+    {
+      "name": "Song' E Napule",
+      "type": "restaurant",
+      "area": "Rutherford",
+      "why_loved": "has become a neighborhood favorite for a casual weeknight pie.",
+      "source_urls": [
+        "https://northern-nj.huzi.site/blog/best-restaurants-rutherford-nj/"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "pizza",
+        "neapolitan",
+        "casual"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Song%27%20E%20Napule%20Rutherford%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "The Rink",
+      "type": "sight",
+      "area": "American Dream",
+      "why_loved": "ice skating at American Dream",
+      "source_urls": [
+        "https://mommypoppins.com/new-jersey-kids/stores-services/american-dream-mall-new-jersey-kids-families"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "ice-skating"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=The%20Rink%20American%20Dream%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Vesta Wood-Fired",
+      "type": "restaurant",
+      "area": "East Rutherford",
+      "why_loved": "the rare neighborhood pizza place good enough for an anniversary dinner and casual enough for a Tuesday",
+      "source_urls": [
+        "https://njnest.com/neighborhoods/living-in-east-rutherford-nj/"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "pizza",
+        "wood-fired"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Vesta%20Wood-Fired%20East%20Rutherford%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    },
+    {
+      "name": "Volare's",
+      "type": "restaurant",
+      "area": "Rutherford",
+      "why_loved": "a local favorite for its exceptional Italian cuisine made with fine ingredients and served in a warm and charming setting.",
+      "source_urls": [
+        "https://www.opentable.com/landmark/restaurants-near-william-carlos-williams-center-for-the-performing-arts"
+      ],
+      "mention_count": 1,
+      "sentiment": "positive",
+      "tags": [
+        "italian",
+        "local-favorite"
+      ],
+      "map_link": "https://www.google.com/maps/search/?api=1&query=Volare%27s%20Rutherford%20American%20Dream%2C%20New%20Jersey",
+      "rating": null,
+      "lat": null,
+      "lng": null
+    }
+  ]
+}
